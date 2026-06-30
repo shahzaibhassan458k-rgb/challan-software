@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Challan Summary - ASE</title>
+    <style>
+        body { background-color: #0f1c15; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding-bottom: 50px;}
+        .header { background-color: #162c20; width: 100%; padding: 25px 0; text-align: center; border-bottom: 4px solid #f37021; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .header h1 { margin: 0; color: #f37021; font-size: 32px; letter-spacing: 1px;}
+        .container { background-color: #1e3b2b; border: 1px solid #2a523b; border-radius: 12px; width: 950px; padding: 30px; margin-top: 40px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #2a523b; padding: 12px; text-align: center; font-size: 14px;}
+        th { background-color: #162c20; color: #f37021; font-weight: bold;}
+        tr:nth-child(even) { background-color: #1a3325; }
+        
+        .del-btn { background-color: #d9381e; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .del-btn:hover { background-color: #b02a16; }
+
+        .back-link { color: #f37021; text-decoration: none; margin-top: 30px; display: inline-block; font-size: 14px; text-align: center; width: 100%;}
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Aqsa Switchgears Engineering</h1>
+    </div>
+    
+    <div class="container">
+        <h2 style="color: #f37021; text-align: center; margin-top: 0;">Challan Record Summary</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 15%;">DC #</th>
+                    <th style="width: 15%;">DATE</th>
+                    <th style="width: 40%;">CLIENT NAME</th>
+                    <th style="width: 15%;">PO #</th>
+                    <th style="width: 15%;">ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if challans %}
+                    {% for challan in challans %}
+                    <tr>
+                        <td style="color: #f37021; font-weight: bold;">{{ challan[0] }}</td>
+                        <td>{{ challan[1] }}</td>
+                        <td>{{ challan[2] }}</td>
+                        <td>{{ challan[3] }}</td>
+                        <td>
+                            <button class="del-btn" onclick="deleteRecord('{{ challan[0] }}')">Delete</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+                </tbody>
+        </table>
+        
+        <a href="/" class="back-link">← Back to Dashboard</a>
+    </div>
+
+    <script>
+        async function deleteRecord(dcNo) {
+            // Confirmation message ab proper English mein ha
+            let confirmDelete = confirm(`Are you sure you want to delete the record for ${dcNo}?\nThis action cannot be undone.`);
+            
+            if (confirmDelete) {
+                try {
+                    let response = await fetch(`/delete/${dcNo}`, {
+                        method: 'POST'
+                    });
+
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        alert("Failed to delete the record.");
+                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    alert("Unable to connect to the server.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

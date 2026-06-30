@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Generate Challan - ASE</title>
+    <style>
+        body { background-color: #0f1c15; color: #ffffff; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding-bottom: 50px;}
+        .header { background-color: #162c20; width: 100%; padding: 25px 0; text-align: center; border-bottom: 4px solid #f37021; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .header h1 { margin: 0; color: #f37021; font-size: 32px; }
+        .form-container { background-color: #1e3b2b; border: 1px solid #2a523b; border-radius: 12px; width: 750px; padding: 30px; margin-top: 40px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        label { font-size: 14px; font-weight: bold; color: #b8d4c4; display: block; margin-top: 15px; margin-bottom: 5px;}
+        
+        .top-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px;}
+        
+        .client-input, .header-input, .desc-input { width: 100%; padding: 12px; background: #0f1c15; border: 1px solid #2a523b; color: white; border-radius: 4px; box-sizing: border-box; text-transform: uppercase;}
+        .client-input:focus, .header-input:focus, .desc-input:focus { outline: none; border-color: #f37021; }
+        
+        select.header-input { color: #f37021; font-weight: bold; }
+        select option { background-color: #0f1c15; color: white; font-weight: normal;}
+        
+        ::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+        #dc-no { color: #f37021; font-weight: bold; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #2a523b; padding: 10px; text-align: center; }
+        th { background-color: #162c20; color: #f37021; font-size: 14px;}
+        td input { width: 90%; padding: 8px; background: transparent; border: none; color: white; text-align: center; font-family: inherit;}
+        td input:focus { outline: none; border-bottom: 1px solid #f37021; }
+        .desc-input { text-align: left; } 
+        .add-row-btn { background-color: #2a523b; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px; font-size: 13px;}
+        .add-row-btn:hover { background-color: #3b7050; }
+        .del-btn { background-color: #d9381e; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;}
+        .del-btn:hover { background-color: #b02a16; }
+        .total-row { font-weight: bold; background-color: #162c20; color: #f37021; }
+        .btn { background-color: #f37021; color: white; padding: 14px; border: none; cursor: pointer; font-weight: bold; margin-top: 30px; border-radius: 4px; width: 100%; font-size: 16px; }
+        .btn:hover { background-color: #d95e1a; }
+        .back-link { color: #f37021; text-decoration: none; margin-top: 20px; display: inline-block; font-size: 14px; text-align: center; width: 100%;}
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Aqsa Switchgears Engineering</h1>
+    </div>
+    <div class="form-container">
+        <h2 style="color: #f37021; text-align: center; margin-top: 0; margin-bottom: 10px;">Create New Challan</h2>
+        
+        <form id="challan-form">
+            <div class="top-fields">
+                <div>
+                    <label>DC #</label>
+                    <input type="text" id="dc-no" class="header-input">
+                </div>
+                <div>
+                    <label>Date</label>
+                    <input type="date" id="challan-date" class="header-input">
+                </div>
+                <div>
+                    <label>PO #</label>
+                    <input type="text" id="po-no" class="header-input">
+                </div>
+                <div>
+                    <label>Issued By</label>
+                    <select id="issued-by" class="header-input">
+                        <option value="Syed Shahzaib Hassan">Syed Shahzaib Hassan</option>
+                        <option value="Faizan Tariq">Faizan Tariq</option>
+                        <option value="Ali Hamza">Ali Hamza</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Client Name</label>
+            <input type="text" id="client-name" class="client-input" list="client-list" required>
+            <datalist id="client-list"></datalist>
+            
+            <table>
+                <thead>
+                    <tr><th style="width: 8%;">SR. NO</th><th style="width: 50%;">ITEM DESCRIPTION</th><th style="width: 12%;">UOM</th><th style="width: 15%;">QUANTITY</th><th style="width: 15%;">ACTION</th></tr>
+                </thead>
+                <tbody id="items-tbody">
+                    <tr>
+                        <td class="sr-no">1</td>
+                        <td><input type="text" class="desc-input"></td>
+                        <td class="uom-cell">-</td>
+                        <td><input type="number" class="qty-input" min="1" value="1" oninput="calculateTable()"></td>
+                        <td><button type="button" class="del-btn" onclick="deleteRow(this)">X</button></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="total-row"><td colspan="3" style="text-align: right; padding-right: 15px;">TOTAL QUANTITY:</td><td id="total-qty">1</td><td></td></tr>
+                </tfoot>
+            </table>
+            
+            <button type="button" class="add-row-btn" onclick="addRow()">+ Add New Item</button>
+            <button type="button" class="btn" onclick="handleSave()">Save & Generate PDF</button>
+        </form>
+        <a href="/" class="back-link">← Back to Dashboard</a>
+    </div>
+
+    <script>
+        function setupDefaults() {
+            let dcCount = localStorage.getItem('dcCount') || 0;
+            let nextDC = parseInt(dcCount) + 1;
+            document.getElementById('dc-no').value = 'ASE-' + String(nextDC).padStart(3, '0');
+
+            let today = new Date().toISOString().split('T')[0];
+            document.getElementById('challan-date').value = today;
+        }
+
+        function loadClients() {
+            let clients = JSON.parse(localStorage.getItem('savedClients')) || [];
+            let datalist = document.getElementById('client-list');
+            datalist.innerHTML = ''; 
+            clients.forEach(c => { let option = document.createElement('option'); option.value = c.toUpperCase(); datalist.appendChild(option); });
+        }
+
+        function calculateTable() {
+            let rows = document.querySelectorAll('#items-tbody tr');
+            let totalQty = 0;
+            rows.forEach((row, index) => {
+                row.querySelector('.sr-no').innerText = index + 1;
+                let qtyVal = parseFloat(row.querySelector('.qty-input').value) || 0;
+                let uomCell = row.querySelector('.uom-cell');
+                if (qtyVal === 1) uomCell.innerText = 'NO.';
+                else if (qtyVal > 1) uomCell.innerText = 'NOS.';
+                else uomCell.innerText = '-';
+                totalQty += qtyVal;
+            });
+            document.getElementById('total-qty').innerText = totalQty;
+        }
+
+        function addRow() {
+            let tbody = document.getElementById('items-tbody');
+            let newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td class="sr-no"></td>
+                <td><input type="text" class="desc-input"></td>
+                <td class="uom-cell">-</td>
+                <td><input type="number" class="qty-input" min="1" value="1" oninput="calculateTable()"></td>
+                <td><button type="button" class="del-btn" onclick="deleteRow(this)">X</button></td>
+            `;
+            tbody.appendChild(newRow); calculateTable();
+        }
+
+        function deleteRow(btn) { btn.closest('tr').remove(); calculateTable(); }
+
+        async function handleSave() {
+            let clientName = document.getElementById('client-name').value.trim();
+            let dcNo = document.getElementById('dc-no').value.trim().toUpperCase();
+            let poNo = document.getElementById('po-no').value;
+            let challanDate = document.getElementById('challan-date').value;
+            let issuedBy = document.getElementById('issued-by').value;
+
+            // Form Validation Alerts in English
+            if(!clientName) { alert("Client Name is required!"); return; }
+
+            let items = [];
+            let rows = document.querySelectorAll('#items-tbody tr');
+            rows.forEach((row) => {
+                let desc = row.querySelector('.desc-input').value;
+                let uom = row.querySelector('.uom-cell').innerText;
+                let qty = row.querySelector('.qty-input').value;
+                if(desc) { items.push({ description: desc, uom: uom, quantity: qty }); }
+            });
+
+            if(items.length === 0) { alert("Please add at least one item to generate the challan!"); return; }
+
+            let challanData = { 
+                client_name: clientName, 
+                dc_no: dcNo, 
+                po_no: poNo, 
+                date: challanDate,
+                issued_by: issuedBy,
+                items: items 
+            };
+
+            try {
+                let response = await fetch('/generate_pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(challanData)
+                });
+
+                if(response.ok) {
+                    let blob = await response.blob();
+                    let url = window.URL.createObjectURL(blob);
+                    let a = document.createElement('a');
+                    a.href = url;
+                    
+                    a.download = `${dcNo}.pdf`;
+                    
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+
+                    let clients = JSON.parse(localStorage.getItem('savedClients')) || [];
+                    if(!clients.includes(clientName.toUpperCase())) { 
+                        clients.push(clientName.toUpperCase()); 
+                        localStorage.setItem('savedClients', JSON.stringify(clients)); 
+                    }
+                    
+                    try {
+                        let userNum = parseInt(dcNo.split('-')[1]);
+                        let currentCount = parseInt(localStorage.getItem('dcCount') || 0);
+                        if (!isNaN(userNum) && userNum > currentCount) {
+                            localStorage.setItem('dcCount', userNum);
+                        } else {
+                            localStorage.setItem('dcCount', currentCount + 1);
+                        }
+                    } catch(e) {
+                        let dcCount = localStorage.getItem('dcCount') || 0;
+                        localStorage.setItem('dcCount', parseInt(dcCount) + 1);
+                    }
+
+                    // Success Alert in English
+                    alert("Challan PDF generated successfully!");
+                    window.location.reload(); 
+                } else {
+                    // Error Alert in English
+                    alert("An error occurred while generating the PDF!");
+                }
+            } catch (error) {
+                console.error(error); 
+                // Server Error Alert in English
+                alert("Unable to connect to the server. Please check the terminal!");
+            }
+        }
+
+        window.onload = function() { calculateTable(); setupDefaults(); loadClients(); };
+    </script>
+</body>
+</html>

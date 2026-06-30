@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - ASE</title>
+    <style>
+        body { background-color: #0f1c15; color: #ffffff; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-container { background-color: #1e3b2b; padding: 40px; border-radius: 12px; border: 1px solid #2a523b; box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: 350px; text-align: center; }
+        h2 { color: #f37021; margin-bottom: 20px; }
+        input { width: 90%; padding: 12px; margin: 10px 0; background: #0f1c15; border: 1px solid #2a523b; color: white; border-radius: 4px; }
+        button { background-color: #f37021; color: white; border: none; padding: 12px 20px; width: 100%; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px;}
+        button:hover { background-color: #d95e1a; }
+        .error { color: #d9381e; font-size: 13px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>ASE Login</h2>
+        <form method="POST">
+            <input type="password" name="password" placeholder="Enter Password" required>
+            <button type="submit">Login</button>
+        </form>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <p class="error">{{ messages[0] }}</p>
+          {% endif %}
+        {% endwith %}
+    </div>
+</body>
+</html>
